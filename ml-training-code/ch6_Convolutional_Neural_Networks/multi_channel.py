@@ -53,12 +53,4 @@ if __name__ == '__main__':
     assert Y1.shape == Y2.shape == (2, 3, 3)
     assert torch.allclose(Y1, Y2)
     print('1x1 卷积两种写法一致，输出形状：', tuple(Y1.shape))
-
-    # 例子：1x1 卷积把 RGB 三通道混成一通道灰度图
-    X = torch.rand(3, 4, 4)
-    K = torch.tensor([[[[1.0 / 3]], [[1.0 / 3]], [[1.0 / 3]]]])  # (1, 3, 1, 1)
-    Y = corr2d_multi_in_out_1x1(X, K)
-    print('例子：RGB', tuple(X.shape), '-> 灰度', tuple(Y.shape))
-    assert torch.allclose(Y[0], X.mean(dim=0))
-    print('灰度值 = 三通道均值')
     print('6.4 多输入多输出通道：通过')

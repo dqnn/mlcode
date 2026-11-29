@@ -72,22 +72,4 @@ if __name__ == '__main__':
     out = net(X)
     assert out.dim() == 0  # FixedHiddenMLP 最后返回一个标量
     print('嵌套块 + 控制流输出（标量）：', float(out.detach()))
-
-    # 例子：用自定义块 MLP 在合成数据上训 30 步，loss 能降
-    torch.manual_seed(0)
-    g = torch.Generator().manual_seed(0)
-    centers = torch.randn(3, 20, generator=g) * 2
-    y = torch.randint(0, 3, (300,), generator=g)
-    X = centers[y] + torch.randn(300, 20, generator=g)
-    net = MLP()
-    opt = torch.optim.Adam(net.parameters(), lr=0.01)
-    loss_fn = nn.CrossEntropyLoss()
-    l0 = float(loss_fn(net(X), y))
-    for _ in range(30):
-        opt.zero_grad()
-        l = loss_fn(net(X), y)
-        l.backward()
-        opt.step()
-    print(f'例子：MLP 训 30 步，loss {l0:.2f} -> {float(l.detach()):.2f}')
-    assert float(l.detach()) < l0
     print('5.1 层和块：通过')

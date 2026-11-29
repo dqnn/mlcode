@@ -31,16 +31,4 @@ if __name__ == '__main__':
     Y = comp_conv2d(conv2d, X)
     assert Y.shape == (3, 2)
     print('stride=(3, 4)：(8, 8) ->', tuple(Y.shape))
-
-    # 例子：两层卷积，有 padding 尺寸不变，没 padding 越卷越小
-    X = torch.rand(size=(8, 8))
-    keep = [nn.Conv2d(1, 1, kernel_size=3, padding=1),
-            nn.Conv2d(1, 1, kernel_size=3, padding=1)]
-    shrink = [nn.Conv2d(1, 1, kernel_size=3), nn.Conv2d(1, 1, kernel_size=3)]
-    y1 = comp_conv2d(keep[0], X)
-    y2 = comp_conv2d(keep[1], y1)
-    print('例子：有 padding：(8, 8) ->', tuple(y1.shape), '->', tuple(y2.shape))
-    y1 = comp_conv2d(shrink[0], X)
-    y2 = comp_conv2d(shrink[1], y1)
-    print('例子：没 padding：(8, 8) ->', tuple(y1.shape), '->', tuple(y2.shape))
     print('6.3 填充和步幅：通过')

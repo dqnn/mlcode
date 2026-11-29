@@ -31,11 +31,4 @@ if __name__ == '__main__':
     Y = torch.stack([pool2d(x, (2, 2)) for x in X], 0)
     assert Y.shape == (2, 2, 3)
     print('多通道汇聚输出形状：', tuple(Y.shape))
-
-    # 例子：4x4 图里一个亮点，最大汇聚后亮点还在，平均汇聚后被抹平
-    X = torch.zeros((4, 4))
-    X[1, 1] = 10.0
-    print('例子：原图\n', X)
-    print('最大汇聚 (2, 2)：\n', pool2d(X, (2, 2)))
-    print('平均汇聚 (2, 2)：\n', pool2d(X, (2, 2), 'avg'))
     print('6.5 汇聚层：通过')
