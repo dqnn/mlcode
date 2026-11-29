@@ -53,4 +53,13 @@ if __name__ == '__main__':
     net[2].weight.data[0, 0] = 100
     assert float(net[4].weight.data[0, 0]) == 100
     print('改第 2 层权重，第 4 层跟着变：共享生效')
+
+    # 例子：初始化方式影响输出尺度
+    torch.manual_seed(0)
+    net_default = nn.Sequential(nn.Linear(20, 256), nn.ReLU(), nn.Linear(256, 10))
+    net_xavier = nn.Sequential(nn.Linear(20, 256), nn.ReLU(), nn.Linear(256, 10))
+    net_xavier.apply(init_xavier)
+    X = torch.randn(100, 20)
+    print('例子：默认初始化输出 std', round(float(net_default(X).std()), 3),
+          '；Xavier 初始化输出 std', round(float(net_xavier(X).std()), 3))
     print('5.2 参数管理：通过')

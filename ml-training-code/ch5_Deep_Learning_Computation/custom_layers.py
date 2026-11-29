@@ -23,7 +23,9 @@ class MyLinear(nn.Module):
         self.bias = nn.Parameter(torch.randn(units,))
 
     def forward(self, X):
-        return torch.matmul(X, self.weight.data) + self.bias.data
+        # 注意：不要写 self.weight.data，.data 会把参数从计算图里摘掉，
+        # 梯度传不到 weight，优化器就训不动这一层
+        return torch.matmul(X, self.weight) + self.bias
 
 
 if __name__ == '__main__':
@@ -45,4 +47,22 @@ if __name__ == '__main__':
     X = torch.rand(2, 5)
     assert torch.allclose(my(X), linear(X), atol=1e-6)
     print('MyLinear 与 nn.Linear 前向一致')
+
+    # 例子：用 MyLinear 搭的网络能正常训练，loss 会降
+    torch.manual_seed(0)
+    g = torch.Generator().manual_seed(0)
+    centers = torch.randn(3, 20, generator=g) * 2
+    y = torch.randint(0, 3, (300,), generator=g)
+    X = centers[y] + torch.randn(300, 20, generator=g)
+    net = nn.Sequential(MyLinear(20, 32), nn.ReLU(), MyLinear(32, 3))
+    opt = torch.optim.Adam(net.parameters(), lr=0.01)
+    loss_fn = nn.CrossEntropyLoss()
+    l0 = float(loss_fn(net(X), y))
+    for _ in range(30):
+        opt.zero_grad()
+        l = loss_fn(net(X), y)
+        l.backward()
+        opt.step()
+    print(f'例子：MyLinear 网络训 30 步，loss {l0:.2f} -> {float(l.detach()):.2f}')
+    assert float(l.detach()) < l0
     print('5.4 自定义层：通过')

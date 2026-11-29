@@ -55,4 +55,18 @@ if __name__ == '__main__':
     print('学到的卷积核（应接近 [1, -1]）：', conv2d.weight.data.reshape(-1).tolist())
     assert abs(float(conv2d.weight.data[0, 0]) - 1) < 0.1
     assert abs(float(conv2d.weight.data[0, 1]) + 1) < 0.1
+
+    # 例子：用 [1, -1] 核在一张小图上找竖边，# 是左边缘，- 是右边缘
+    img = torch.zeros((8, 8))
+    img[2:6, 3:6] = 1  # 中间一个白色方块
+
+    def show(t):
+        for row in t:
+            print(''.join('#' if float(v) > 0.5 else ('-' if float(v) < -0.5 else '.')
+                          for v in row))
+
+    print('例子：原图')
+    show(img)
+    print('竖边检测结果：')
+    show(corr2d(img, torch.tensor([[1.0, -1.0]])))
     print('6.2 图像卷积：通过')
