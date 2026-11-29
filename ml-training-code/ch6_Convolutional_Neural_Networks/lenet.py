@@ -70,4 +70,14 @@ if __name__ == '__main__':
     acc = evaluate_accuracy(net, test_iter)
     print(f'test acc: {acc:.4f}')
     assert acc > 0.75, acc
+
+    # 例子：训完看 5 张测试图的预测
+    classes = ['T-shirt', 'Trouser', 'Pullover', 'Dress', 'Coat',
+               'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot']
+    net.eval()
+    with torch.no_grad():
+        for i in range(5):
+            x, y = test_set[i]
+            pred = net(x.unsqueeze(0)).argmax(dim=1).item()
+            print(f'例子：第 {i + 1} 张：真实 {classes[y]}，预测 {classes[pred]}')
     print('6.6 卷积神经网络 LeNet：通过')
