@@ -80,6 +80,25 @@ def test_my_linear_matches_nn_linear():
     assert torch.allclose(my(X), linear(X), atol=1e-6)
 
 
+def test_my_linear_trains():
+    """回归测试：MyLinear 的 forward 必须让梯度流通（不能用 .data），否则训不动。"""
+    torch.manual_seed(0)
+    g = torch.Generator().manual_seed(0)
+    centers = torch.randn(3, 20, generator=g) * 2
+    y = torch.randint(0, 3, (300,), generator=g)
+    X = centers[y] + torch.randn(300, 20, generator=g)
+    net = nn.Sequential(MyLinear(20, 32), nn.ReLU(), MyLinear(32, 3))
+    opt = torch.optim.Adam(net.parameters(), lr=0.01)
+    loss_fn = nn.CrossEntropyLoss()
+    l0 = loss_fn(net(X), y).item()
+    for _ in range(30):
+        opt.zero_grad()
+        l = loss_fn(net(X), y)
+        l.backward()
+        opt.step()
+    assert l.item() < l0, (l0, l.item())
+
+
 def test_file_io_round_trip(tmp_path):
     x = torch.arange(4)
     torch.save(x, str(tmp_path / 'x-file'))

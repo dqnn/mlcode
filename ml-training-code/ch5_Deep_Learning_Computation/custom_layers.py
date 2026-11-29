@@ -23,7 +23,9 @@ class MyLinear(nn.Module):
         self.bias = nn.Parameter(torch.randn(units,))
 
     def forward(self, X):
-        return torch.matmul(X, self.weight.data) + self.bias.data
+        # 注意：不要写 self.weight.data，.data 会把参数从计算图里摘掉，
+        # 梯度传不到 weight，优化器就训不动这一层
+        return torch.matmul(X, self.weight) + self.bias
 
 
 if __name__ == '__main__':
